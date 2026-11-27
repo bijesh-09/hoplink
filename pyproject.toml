@@ -1,0 +1,19 @@
+[project]
+name = "hoplink"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi[standard]>=0.165.0",
+    "pydantic-settings>=2.16.3",
+    "sqids>=0.5.2",
+    "sqlalchemy[asyncio]>=2.1.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]

@@ -1,0 +1,13 @@
+# project steps
+projectGuide.md
+
+# dependencies
+.venv/
+.venv
+venv
+venv/
+
+# agents
+.agents
+.aws
+.codex
