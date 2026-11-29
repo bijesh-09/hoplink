@@ -7,6 +7,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "fastapi[standard]>=0.165.0",
     "pydantic-settings>=2.16.3",
+    "redis[hiredis]>=8.2.0",
     "sqids>=0.5.2",
     "sqlalchemy[asyncio]>=2.1.9",
 ]
