@@ -1,25 +1,27 @@
+import uuid
+from datetime import date, datetime
+from enum import Enum
+
 from sqlalchemy import (
-    String,
-    BigInteger,
     TIMESTAMP,
-    ForeignKey,
-    func,
-    Identity,
+    BigInteger,
+    Boolean,
     CheckConstraint,
-    PrimaryKeyConstraint,
-    Text,
+    Date,
+    ForeignKey,
+    Identity,
     Index,
     MetaData,
+    PrimaryKeyConstraint,
+    String,
+    Text,
+    func,
     text,
-    Boolean,
-    Date
-) 
-from sqlalchemy.orm import DeclarativeBase, mapped_column, Mapped, relationship
-from sqlalchemy.ext.asyncio import AsyncAttrs
+)
 from sqlalchemy.dialects.postgresql import UUID
-from datetime import datetime, date
-from enum import Enum
-import uuid
+from sqlalchemy.ext.asyncio import AsyncAttrs
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
 
 class Role(str, Enum):
     user = "user"
@@ -97,7 +99,7 @@ class Link(Base):
     disabled_reason: Mapped[str | None] = mapped_column(Text)
     click_count: Mapped[int] = mapped_column(BigInteger, default=0, server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), server_default=(func.now()))
-    updated_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), server_default=(func.now())) # no onupdate=func.now() here otherwise it would make updated_at meaningless by making link appear as last clicked at instead of last edited at
+    updated_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True)) # no onupdate=func.now() here otherwise it would make updated_at meaningless by making link appear as last clicked at instead of last edited at
     expires_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
 
