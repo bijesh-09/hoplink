@@ -14,11 +14,60 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+#personal adjustments: ----------------------------------------------------------------------------------
+
+import os
+import sys
+from sqlalchemy.engine import URL
+
+#NOTE inserting project root to sys.path's 0th index which will override the default sys.path in alembic.ini which is current dir ".",
+#  curr dir would cause problem if didnt run from our project's root dir as curr dir, so overriding with env.py's true path
+
+# Get the absolute path to the project root (one directory up from alembic/env.py)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Prepend the project root to sys.path if it isn't already there
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+from app.models import Base #to get access to our models.py, NOTE dont import from database.py cuz alembic wont able to read our models otherwise
+
+# setting sqlalchemy.url on alembic.ini dynamically on the Alembic config object before the database engine is created
+from app.config import db_settings
+
+db_pass = db_settings.database_password
+db_user = db_settings.database_username
+db_host = db_settings.database_hostname
+db_name = db_settings.database_name
+
+# using psycopg for alembic, while asyncpg for lifetime db conn, and testdb
+SQLALCHEMY_DATABASE_URL = URL.create(
+    "postgresql+psycopg",
+    username=db_settings.database_username,
+    password=db_settings.database_password,
+    host=db_settings.database_hostname,
+    database=db_settings.database_name
+)
+
+#url becomes test_url when running pytest, if not it uses our real db url
+url = config.attributes.get("test_url") or SQLALCHEMY_DATABASE_URL #returns first truthy value
+
+# config.set_main_option() writes through ConfigParser.set(), which only accepts
+# str. A URL object raises "TypeError: option values must be strings".
+#   - str(URL) would hide the password as ***, so render it explicitly.
+#   - ConfigParser also does pyformat interpolation on '%', so escape '%' -> '%%'
+#     (URL.render_as_string percent-encodes the password, e.g. '@' -> '%40').
+if isinstance(url, URL):
+    url = url.render_as_string(hide_password=False).replace("%", "%%")
+config.set_main_option("sqlalchemy.url", url)
+
+#------------------------------------------------------------------------------------------------------------------ 
+
 # add your model's MetaData object here
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-target_metadata = None
+target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

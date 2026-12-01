@@ -1,3 +1,12 @@
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto" # auto lets async def test_* fns run as async tests without need to decorate each test fn with @pytest.mark.asyncio
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"] # the "tests" dirname here is considered relative to this toml file's path, testpaths is optional but narrows down the search of dir for pytest
+pythonpath = ["."] # makes `app` importable when running the `pytest` console script when no __init__.py in tests/ dir (it doesn't add cwd to sys.path like `python -m pytest`)
+addopts = "--disable-warnings" # set of flags we want to use when running pytest
+
 [project]
 name = "hoplink"
 version = "0.1.0"
@@ -6,6 +15,7 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi[standard]>=0.165.0",
+    "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
     "redis[hiredis]>=8.2.0",
     "sqids>=0.5.2",
@@ -18,3 +28,6 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]
+
+[tool.uv]
+package = false
