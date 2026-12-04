@@ -13,9 +13,10 @@ logging.basicConfig(
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-
 from app.database import check_db_conn, engine
-from app.routers import links, redirect
+
+
+from app.routers import links, redirect, auth
 
 
 async def lifespan(app: FastAPI):
@@ -66,3 +67,4 @@ async def unhandled_exc_handler(request: Request, exc):
 
 app.include_router(links.router)
 app.include_router(redirect.router)
+app.include_router(auth.router)
