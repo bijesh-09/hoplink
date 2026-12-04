@@ -2,6 +2,7 @@
 # Project docs / notes (intentionally not committed)
 # ===========================================================================
 projectGuide.md
+rough.md
 
 # ===========================================================================
 # Secrets / environment variables
@@ -81,3 +82,5 @@ Thumbs.db
 .agents
 .aws
 .codex
+.opencode/
+skills-lock.json
