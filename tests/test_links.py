@@ -18,10 +18,12 @@ async def test_create_returns_201(client: AsyncClient):
     assert res.status_code == status.HTTP_201_CREATED, res.text
 
     body = res.json()
-    assert set(body) == {"code", "target_url", "created_at", "expires_at", "short_url"}
+    assert set(body) == {"code", "target_url", "status", "created_at", "expires_at", "short_url"}
     assert body["target_url"] == "https://example.com/some/path"
     assert body["short_url"].endswith("/" + body["code"])
     assert len(body["code"]) == 7
+    assert res.headers["Location"] == f"/api/v1/links/{body['code']}"
+
 
 
 async def test_create_then_redirect(client: AsyncClient):
