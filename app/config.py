@@ -23,6 +23,7 @@ class DBSettings(BaseSettings):
 
 class Settings(DBSettings):
     SECRET_KEY: str
+    CURSOR_KEY: str
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     BASE_URL: str = "http://localhost:8000"
