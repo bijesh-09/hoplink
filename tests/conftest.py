@@ -132,3 +132,27 @@ async def client(
         base_url="http://test",
     ) as client:
         yield client
+
+
+# register and login both
+@pytest_asyncio.fixture
+async def make_user(client: AsyncClient):
+    """Register + log in, returning the Authorization header for that user."""
+
+    async def _make(
+        username: str = "alice", password: str = "password123"
+    ) -> dict[str, str]:
+        res = await client.post(
+            "/api/v1/auth/register",
+            json={"username": username, "password": password},
+        )
+        assert res.status_code == 201, res.text
+
+        res = await client.post(
+            "/api/v1/auth/login",
+            data={"username": username, "password": password},
+        )
+        assert res.status_code == 200, res.text
+        return {"Authorization": f"Bearer {res.json()['access_token']}"}
+
+    return _make
