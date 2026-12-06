@@ -10,22 +10,32 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 
+from redis.exceptions import RedisError
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.database import check_db_conn, engine
-
+from app.redis_db import check_redis_conn, close_redis
 
 from app.routers import links, redirect, auth
 
 
 async def lifespan(app: FastAPI):
      # Runs once when this server process starts
-    await check_db_conn()
+    db_ok = await check_db_conn()
+    if not db_ok:
+        raise RuntimeError("Database connection failed during startup")
+
+    #  Redis is optional at boot: if it is down, redirects fall back to Postgres.
+    redis_ok = await check_redis_conn()
+    if not redis_ok:
+        logger.warning("Redis unreachable at startup; redirects will use postgres")
+
 
     yield  # FastAPI serves requests while paused here
 
     # Runs once when this server process shuts down
+    await close_redis()
     await engine.dispose()
 
 logger = logging.getLogger(__name__)

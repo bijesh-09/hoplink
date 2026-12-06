@@ -6,6 +6,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services import cache
 from app.database import get_async_db
 from app.models import Link
 from app.services.code import validate_alias_or_code
@@ -23,9 +24,9 @@ async def redirect(code: str, session: Annotated[AsyncSession, Depends(get_async
             detail=str(e)
         ) from e
 
-    link = await session.scalar(
-        select(Link).where(Link.code == code, Link.deleted_at.is_(None))
-    )
+    # serve from redis on cache hit, fallback to postgres on cache miss
+    link = await cache.resolve_link(session, code)
+
     if link is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

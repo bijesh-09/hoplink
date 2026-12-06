@@ -12,6 +12,11 @@ class DBSettings(BaseSettings):
     database_name: str = "hoplink"
     test_database_name: str = "hoplink_test"
 
+    REDIS_URL: str = "redis://localhost:6379/0"
+    CACHE_ENABLED: bool = True            # flip off to record k6 "cache off"
+    CACHE_TTL_SECONDS: int = 3600
+    NEGATIVE_CACHE_TTL_SECONDS: int = 60
+
     #this is depricated
     # class Config:
     #     env_file = BASE_DIR/".env"

@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Link
+from app.services import cache
 from app.schemas.links import LinkCreate, LinkListQuery, LinkUpdate
 from app.services.code import generate_code
 from app.utils.services_helpers import _host_of, decode_cursor, encode_cursor
@@ -70,6 +71,7 @@ async def create_link(
         try:
             await session.commit()
             await session.refresh(link)
+            await cache.warm(link)
             return link
         except IntegrityError as e:
             await session.rollback()
@@ -184,6 +186,7 @@ async def update_link(
     link.updated_at = func.now()
     await session.commit()
     await session.refresh(link)
+    await cache.invalidate(link.code)
     return link
 
 
@@ -192,3 +195,4 @@ async def soft_delete_link(session: AsyncSession, *, link: Link) -> None:
     link.updated_at = func.now()
     link.status = "disabled"
     await session.commit()
+    await cache.invalidate(link.code)
