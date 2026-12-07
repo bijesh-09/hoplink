@@ -13,6 +13,9 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from redis.asyncio import Redis
+import app.redis_db as redis_module
+
 from alembic import command
 from app.config import db_settings
 from app.database import get_async_db
@@ -156,3 +159,41 @@ async def make_user(client: AsyncClient):
         return {"Authorization": f"Bearer {res.json()['access_token']}"}
 
     return _make
+
+
+# Redis is only touched by cache tests; everything else runs with the cache off,
+# so the existing Postgres-only tests need no Redis server.
+@pytest.fixture(autouse=True)
+def cache_disabled_by_default():
+    old = db_settings.CACHE_ENABLED
+    db_settings.CACHE_ENABLED = False
+    yield
+    db_settings.CACHE_ENABLED = old
+
+
+# Assumes REDIS_URL ends in "/<db>", e.g. redis://localhost:6379/0.
+TEST_REDIS_URL = db_settings.REDIS_URL.rsplit("/", 1)[0] + "/15"
+
+
+@pytest_asyncio.fixture
+async def redis_client():
+    """A real Redis on DB 15, flushed around every test that asks for it."""
+    client = Redis.from_url(TEST_REDIS_URL, decode_responses=True)
+    await client.flushdb()
+
+    old = redis_module._client
+    redis_module._client = client
+    try:
+        yield client
+    finally:
+        redis_module._client = old
+        await client.flushdb()
+        await client.aclose()
+
+
+@pytest_asyncio.fixture
+async def cache_on(redis_client):
+    old = db_settings.CACHE_ENABLED
+    db_settings.CACHE_ENABLED = True
+    yield redis_client
+    db_settings.CACHE_ENABLED = old
